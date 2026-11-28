@@ -17,16 +17,28 @@ data Type
     | TEmptyList               -- Tipo polimórfico de lista vazia: []
     | TList Type               -- Lista tipada homogênea: [T]
     | TFunc [Type] Type        -- Assinatura de função: [ParamTypes] -> ReturnType
---    | TBuiltin BuiltinOp       -- Primitivas polimórficas (head, tail, len)
-    | TUnit                    -- Tipo de instruções que apenas alteram ambiente
+    | TUnit                    -- instruções que não retornam valor nenhum
     deriving (Show, Eq)
 
 type TypeEnv = Map String Type
 
--- | Ambiente inicial com funções builtin
+-- Funções Primitivas (sqrt, sin, cos, tan, log, matrix, plot)
 initialTypeEnv :: TypeEnv
 initialTypeEnv = Map.fromList
-    []
+    [
+        ("sin", TFunc [TFloat] TFloat)
+        , ("cos", TFunc [TFloat] TFloat)
+        , ("tan", TFunc [TFloat] TFloat)
+        , ("sqrt", TFunc [TFloat] TFloat)
+        , ("log", TFunc [TFloat] TFloat)
+        , ("exp", TFunc [TFloat] TFloat) -- e^x
+        , ("matrix", TFunc [TInt, TInt] (TList (TList TFloat)))
+        -- plota um conjunto de pontos (x, y)
+        , ("plot", TFunc [TList TFloat, TList TFloat] TUnit) 
+        , ("scatter", TFunc [TList TFloat, TList TFloat] TUnit)
+        , ("bar", TFunc [TList TFloat, TList TFloat] TUnit)
+        , ("plotFunctions", TFunc [TList (TFunc [TFloat] TFloat), TFloat, TFloat] TUnit) -- plot de funções tipo sin, cos, tan, ...  no intervalo definido x1, x2
+    ]
 
 -- | Converte a anotação sintática da AST (TypeExpr) para o tipo semântico (Type)
 typeExprToType :: TypeExpr -> Type
@@ -61,7 +73,6 @@ unifyTypes t1 t2
 -- | talvez seja melhor deixar explicito quem pode
 isNonComparable :: Type -> Bool
 isNonComparable (TFunc _ _)  = True
--- isNonComparable (TBuiltin _) = True
 isNonComparable TUnit        = True
 isNonComparable (TList t)    = isNonComparable t
 isNonComparable _            = False
@@ -133,14 +144,10 @@ typeCheckExpr env expr = case expr of
         typeCheckExpr localEnv body -- cria novo env local para o corpo do let
 
     -- Chamada de Função
-    -- Pode ser Builtin ou TFunc
     Call name args -> case Map.lookup name env of
---        Just (TBuiltin builtin) -> do -- por que usar JUST nesse caso e não nos outros?
---            argTypes <- mapM (typeCheckExpr env) args
---            typeCheckBuiltin builtin argTypes
-
         Just (TFunc paramTypes returnType) -> do
             argTypes <- mapM (typeCheckExpr env) args
+
             if length argTypes /= length paramTypes
                 then Left $ "Erro de tipo: A função '" ++ name ++ "' esperava "
                          ++ show (length paramTypes) ++ " argumentos, mas recebeu "
@@ -160,14 +167,7 @@ typeCheckExpr env expr = case expr of
         typeCheckBinaryOp op t1 t2 -- checa se os operadores são válidos para t1 e t2
 
 --------------------------------------------------------------------------------
--- 4. REGRAS DE TIPAGEM PARA PRIMITIVAS (head, tail, len)
---------------------------------------------------------------------------------
-
--- typeCheckBuiltin :: BuiltinOp -> [Type] -> Either String Type
--- implementar depois
-
---------------------------------------------------------------------------------
--- 5. REGRAS PARA OPERADORES BINÁRIOS
+-- 4. REGRAS PARA OPERADORES BINÁRIOS
 --------------------------------------------------------------------------------
 
 -- Funções de checagem de operações binárias
@@ -247,7 +247,7 @@ typeCheckBinaryOp op t1 t2 = case op of
     _ -> Left $ "Erro de tipo: Operador não tratado " ++ show op
 
 --------------------------------------------------------------------------------
--- 6. CHECAGEM DE DECLARAÇÕES
+-- 5. CHECAGEM DE DECLARAÇÕES
 --------------------------------------------------------------------------------
 
 -- É nessa função que atualizamos o env com assingments de variáveis, anotação de funções e etc
