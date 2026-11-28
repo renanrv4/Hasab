@@ -19,7 +19,7 @@ classificar x =
         then 2
         else 1
     else 0
-$ cabal run -v0 parser-test
+$ cabal run -v0 parser-tests
 >
 [ ExprStatement
     ( IfThenElse

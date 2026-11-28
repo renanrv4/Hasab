@@ -7,7 +7,7 @@ true && 12
 x == x
 ---
 !x
-$ cabal run -v0 parser-test
+$ cabal run -v0 parser-tests
 >
 [ ExprStatement
     ( BinaryOp And ( LitBool True )

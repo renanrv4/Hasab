@@ -30,7 +30,7 @@ initialTypeEnv = Map.fromList
         , ("cos", TFunc [TFloat] TFloat)
         , ("tan", TFunc [TFloat] TFloat)
         , ("sqrt", TFunc [TFloat] TFloat)
-        , ("log", TFunc [TFloat] TFloat)
+        , ("log", TFunc [TFloat] TFloat) -- log na base 10
         , ("exp", TFunc [TFloat] TFloat) -- e^x
         , ("matrix", TFunc [TInt, TInt] (TList (TList TFloat)))
         -- plota um conjunto de pontos (x, y)

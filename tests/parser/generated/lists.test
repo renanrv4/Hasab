@@ -17,7 +17,7 @@ x ++ y
 x[i][j][k]
 ---
 []
-$ cabal run -v0 parser-test
+$ cabal run -v0 parser-tests
 >
 [ ExprStatement
     ( ListExpr

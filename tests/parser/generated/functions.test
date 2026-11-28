@@ -26,7 +26,7 @@ soma x y =
 -- ComposiÃ§Ã£o de chamadas
 distanciaOrigem x y =
     sqrt (x^2 + y^2)
-$ cabal run -v0 parser-test
+$ cabal run -v0 parser-tests
 >
 [ DeclarationStatement
     ( FuncAnnot "somaLista"

@@ -23,7 +23,7 @@ x + 1
 x += 12 * 3
 ---
 x = x + y
-$ cabal run -v0 parser-test
+$ cabal run -v0 parser-tests
 >
 [ ExprStatement
     ( Var "x" )

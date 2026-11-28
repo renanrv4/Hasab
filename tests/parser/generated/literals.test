@@ -9,7 +9,7 @@ true
 false
 ---
 -12
-$ cabal run -v0 parser-test
+$ cabal run -v0 parser-tests
 >
 [ ExprStatement
     ( LitInt 42 )

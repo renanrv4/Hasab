@@ -5,7 +5,7 @@
 "asm,dad" + "askjdw"
 ---
 "teste" ++ "teste2"
-$ cabal run -v0 parser-test
+$ cabal run -v0 parser-tests
 >
 [ ExprStatement
     ( LitString "teste" )

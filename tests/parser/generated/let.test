@@ -20,7 +20,7 @@ calcular x =
         b = a + 10
         c = b ^ 2
     in c
-$ cabal run -v0 parser-test
+$ cabal run -v0 parser-tests
 >
 [ ExprStatement
     ( Let

@@ -98,12 +98,26 @@ executable Hasab
     -- Base language which the package is written in.
     default-language: GHC2021
 
-executable parser-test
+executable parser-tests
+    type: exitcode-stdio-1.0
     main-is: ParserTest.hs
     hs-source-dirs: app
     build-depends:
         base,
         Hasab,
         megaparsec,
-        pretty-simple
+        pretty-simple,
+        hspec
+    default-language: GHC2021
+
+executable typechecker-tests
+    type: exitcode-stdio-1.0
+    main-is: TypeCheckerTest.hs
+    hs-source-dirs: app
+    build-depends:
+        base,
+        Hasab,
+        megaparsec,
+        pretty-simple,
+        hspec
     default-language: GHC2021
