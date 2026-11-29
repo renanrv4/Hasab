@@ -1,0 +1,102 @@
+# let - Caso 1
+<
+-- Let com separaÃ§Ã£o por ponto e vÃ­rgula
+let a = 2; s = 3 in a + s
+
+-- Let multilinha
+let a = 2
+    s = 3
+in a + s
+
+-- Let dentro de uma funÃ§Ã£o
+f :: Int -> Int
+f x =
+    let a = x + 1
+        b = a * 2
+    in b
+
+-- Let com expressÃ£o mais complexa
+calcular :: Int -> Int
+calcular x =
+    let a = x * 2
+        b = a + 10
+        c = b ^ 2
+    in c
+$ cabal run -v0 typechecker-tests
+>
+TYPE CHECKER SUCCESS
+Type Environment:
+fromList
+    [
+        ( "bar"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "calcular"
+        , TFunc [ TInt ] TInt
+        )
+    ,
+        ( "cos"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "exp"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "f"
+        , TFunc [ TInt ] TInt
+        )
+    ,
+        ( "log"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "matrix"
+        , TFunc
+            [ TInt
+            , TInt
+            ]
+            ( TList ( TList TFloat ) )
+        )
+    ,
+        ( "plot"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "plotFunctions"
+        , TFunc
+            [ TList
+                ( TFunc [ TFloat ] TFloat )
+            , TFloat
+            , TFloat
+            ] TUnit
+        )
+    ,
+        ( "scatter"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "sin"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "sqrt"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "tan"
+        , TFunc [ TFloat ] TFloat
+        )
+    ]
+>= 0
+

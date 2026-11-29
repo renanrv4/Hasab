@@ -1,0 +1,6 @@
+(false && true) || true
+---
+x = true
+x == x
+---
+!x

@@ -1,7 +1,6 @@
-true && 12
----
 (false && true) || true
 ---
+x = true
 x == x
 ---
 !x

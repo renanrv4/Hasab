@@ -1,0 +1,166 @@
+# variables - Caso 1
+<
+x = 10
+y = 2.5
+z2 = true
+name = "Hasab"
+---
+x = 10
+y2 = 20
+z = x + y2
+---
+x2 = 10.0
+y = 2.5
+z3 = x2 * y
+---
+x = 10
+y2 = x + 5
+z = y2 * 2
+---
+x = 10
+x = 20
+---
+x2 = 10.0
+x2 = 20.5
+---
+x = 10
+y2 = x
+z = y2
+---
+a = 2.5
+b = a
+c = b + 1.0
+---
+x = 10
+y2 = 20
+result = x < y2
+---
+ab = true
+bb = false
+result = ab && bb
+$ cabal run -v0 typechecker-tests
+>
+TYPE CHECKER SUCCESS
+Type Environment:
+fromList
+    [
+        ( "a"
+        , TFloat
+        )
+    ,
+        ( "ab"
+        , TBool
+        )
+    ,
+        ( "b"
+        , TFloat
+        )
+    ,
+        ( "bar"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "bb"
+        , TBool
+        )
+    ,
+        ( "c"
+        , TFloat
+        )
+    ,
+        ( "cos"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "exp"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "log"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "matrix"
+        , TFunc
+            [ TInt
+            , TInt
+            ]
+            ( TList ( TList TFloat ) )
+        )
+    ,
+        ( "name"
+        , TString
+        )
+    ,
+        ( "plot"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "plotFunctions"
+        , TFunc
+            [ TList
+                ( TFunc [ TFloat ] TFloat )
+            , TFloat
+            , TFloat
+            ] TUnit
+        )
+    ,
+        ( "result"
+        , TBool
+        )
+    ,
+        ( "scatter"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "sin"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "sqrt"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "tan"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "x"
+        , TInt
+        )
+    ,
+        ( "x2"
+        , TFloat
+        )
+    ,
+        ( "y"
+        , TFloat
+        )
+    ,
+        ( "y2"
+        , TInt
+        )
+    ,
+        ( "z"
+        , TInt
+        )
+    ,
+        ( "z2"
+        , TBool
+        )
+    ,
+        ( "z3"
+        , TFloat
+        )
+    ]
+>= 0
+

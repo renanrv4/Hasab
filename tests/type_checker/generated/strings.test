@@ -1,0 +1,77 @@
+# strings - Caso 1
+<
+"teste"
+---
+"asm,dad" ++ "askjdw"
+---
+"teste" ++ "teste2"
+$ cabal run -v0 typechecker-tests
+>
+TYPE CHECKER SUCCESS
+Type Environment:
+fromList
+    [
+        ( "bar"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "cos"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "exp"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "log"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "matrix"
+        , TFunc
+            [ TInt
+            , TInt
+            ]
+            ( TList ( TList TFloat ) )
+        )
+    ,
+        ( "plot"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "plotFunctions"
+        , TFunc
+            [ TList
+                ( TFunc [ TFloat ] TFloat )
+            , TFloat
+            , TFloat
+            ] TUnit
+        )
+    ,
+        ( "scatter"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "sin"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "sqrt"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "tan"
+        , TFunc [ TFloat ] TFloat
+        )
+    ]
+>= 0
+

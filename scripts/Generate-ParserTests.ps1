@@ -16,7 +16,7 @@ function Get-ParserOutput {
 
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = "cabal"
-    $psi.Arguments = "run -v0 parser-test"
+    $psi.Arguments = "run -v0 parser-tests"
     $psi.WorkingDirectory = $projectRoot
     $psi.UseShellExecute = $false
     $psi.RedirectStandardInput = $true
@@ -85,7 +85,7 @@ foreach ($file in $files) {
 # $($file.BaseName) - Caso $caseNumber
 <
 $source
-`$ cabal run -v0 parser-test
+`$ cabal run -v0 parser-tests
 >
 $expected
 >= 0

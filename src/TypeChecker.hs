@@ -175,6 +175,8 @@ typeCheckExpr env expr = case expr of
 checkArithmetic :: Type -> Type -> Either String Type
 checkArithmetic TInt TInt = Right TInt
 checkArithmetic TFloat TFloat = Right TFloat
+checkArithmetic TInt TFloat = Right TFloat
+checkArithmetic TFloat TInt = Right TFloat
 checkArithmetic t1 t2 = Left $ "Erro de tipo: Operador aritmético, incompatível com " ++ show t1 ++ " e " ++ show t2
 
 checkModulo :: Type -> Type -> Either String Type

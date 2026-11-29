@@ -1,0 +1,141 @@
+# functions - Caso 1
+<
+-- Assinatura de funÃ§Ã£o
+somaLista :: [Int] -> Int
+
+concatenation :: [String] -> String
+
+multFloat :: Float -> Float
+
+f :: Int -> Int
+
+-- DefiniÃ§Ã£o de funÃ§Ã£o
+distancia :: Float -> Float -> Float
+
+distancia x y =
+    sqrt (x^2 + y^2)
+
+dobro :: Int -> Int
+dobro x =
+    x * 2
+
+-- FunÃ§Ãµes com mais de um parÃ¢metro
+soma :: Int -> Int -> Int
+soma x y =
+    x + y
+
+-- ComposiÃ§Ã£o de chamadas
+distanciaOrigem :: Float -> Float -> Float
+distanciaOrigem x y =
+    sqrt (x^2 + y^2)
+$ cabal run -v0 typechecker-tests
+>
+TYPE CHECKER SUCCESS
+Type Environment:
+fromList
+    [
+        ( "bar"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "concatenation"
+        , TFunc [ TList TString ] TString
+        )
+    ,
+        ( "cos"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "distancia"
+        , TFunc
+            [ TFloat
+            , TFloat
+            ] TFloat
+        )
+    ,
+        ( "distanciaOrigem"
+        , TFunc
+            [ TFloat
+            , TFloat
+            ] TFloat
+        )
+    ,
+        ( "dobro"
+        , TFunc [ TInt ] TInt
+        )
+    ,
+        ( "exp"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "f"
+        , TFunc [ TInt ] TInt
+        )
+    ,
+        ( "log"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "matrix"
+        , TFunc
+            [ TInt
+            , TInt
+            ]
+            ( TList ( TList TFloat ) )
+        )
+    ,
+        ( "multFloat"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "plot"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "plotFunctions"
+        , TFunc
+            [ TList
+                ( TFunc [ TFloat ] TFloat )
+            , TFloat
+            , TFloat
+            ] TUnit
+        )
+    ,
+        ( "scatter"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "sin"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "soma"
+        , TFunc
+            [ TInt
+            , TInt
+            ] TInt
+        )
+    ,
+        ( "somaLista"
+        , TFunc [ TList TInt ] TInt
+        )
+    ,
+        ( "sqrt"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "tan"
+        , TFunc [ TFloat ] TFloat
+        )
+    ]
+>= 0
+

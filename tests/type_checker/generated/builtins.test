@@ -1,0 +1,98 @@
+# builtins - Caso 1
+<
+-- Mathematical functions
+x = sin(1.0)
+x = cos(1.0)
+x = tan(1.0)
+x = sqrt(25.0)
+x = log(10.0)
+x = exp(2.0)
+---
+-- Matrix creation
+mat = matrix(2, 3)
+---
+-- Plotting functions
+plot([1.0, 2.0], [3.0, 4.0])
+scatter([1.0, 2.0], [3.0, 4.0])
+bar([1.0, 2.0], [3.0, 4.0])
+---
+-- Function plotting
+plotFunctions([sin, cos], -10.0, 10.0)
+$ cabal run -v0 typechecker-tests
+>
+TYPE CHECKER SUCCESS
+Type Environment:
+fromList
+    [
+        ( "bar"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "cos"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "exp"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "log"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "mat"
+        , TList ( TList TFloat )
+        )
+    ,
+        ( "matrix"
+        , TFunc
+            [ TInt
+            , TInt
+            ]
+            ( TList ( TList TFloat ) )
+        )
+    ,
+        ( "plot"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "plotFunctions"
+        , TFunc
+            [ TList
+                ( TFunc [ TFloat ] TFloat )
+            , TFloat
+            , TFloat
+            ] TUnit
+        )
+    ,
+        ( "scatter"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "sin"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "sqrt"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "tan"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "x"
+        , TFloat
+        )
+    ]
+>= 0
+

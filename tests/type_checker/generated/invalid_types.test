@@ -1,0 +1,24 @@
+# invalid_types - Caso 1
+<
+x = 1 + true
+x = "hello" * 2
+x = true - false
+
+x = sin(true)
+x = sqrt("hello")
+x = matrix(2.0, 3)
+
+x = unknownVariable
+
+x = if 10 then 1 else 0
+
+x = [1, true]
+
+f :: Int -> Int
+f x = true
+$ cabal run -v0 typechecker-tests
+>
+TYPE CHECKER ERROR
+Erro de tipo: Operador aritmético, incompatível com TInt e TBool
+>= != 0
+

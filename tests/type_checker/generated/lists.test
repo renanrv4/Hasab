@@ -1,0 +1,114 @@
+# lists - Caso 1
+<
+[1, 2, 3]
+---
+[[1, 2], [3, 1]]
+---
+[1] ++ [2] ++ [3]
+---
+1 : [2, 3]
+---
+[1, 2] ++ [3, 4]
+---
+1 : 2 : []
+---
+x = []
+y = ["abc"]
+x ++ y
+---
+i = 1; j = 2; k = 3
+x = [[[1,2,3]]]
+x[i][j][k]
+---
+[]
+$ cabal run -v0 typechecker-tests
+>
+TYPE CHECKER SUCCESS
+Type Environment:
+fromList
+    [
+        ( "bar"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "cos"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "exp"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "i"
+        , TInt
+        )
+    ,
+        ( "j"
+        , TInt
+        )
+    ,
+        ( "k"
+        , TInt
+        )
+    ,
+        ( "log"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "matrix"
+        , TFunc
+            [ TInt
+            , TInt
+            ]
+            ( TList ( TList TFloat ) )
+        )
+    ,
+        ( "plot"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "plotFunctions"
+        , TFunc
+            [ TList
+                ( TFunc [ TFloat ] TFloat )
+            , TFloat
+            , TFloat
+            ] TUnit
+        )
+    ,
+        ( "scatter"
+        , TFunc
+            [ TList TFloat
+            , TList TFloat
+            ] TUnit
+        )
+    ,
+        ( "sin"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "sqrt"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "tan"
+        , TFunc [ TFloat ] TFloat
+        )
+    ,
+        ( "x"
+        , TList
+            ( TList ( TList TInt ) )
+        )
+    ,
+        ( "y"
+        , TList TString
+        )
+    ]
+>= 0
+
