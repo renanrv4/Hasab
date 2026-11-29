@@ -2,7 +2,7 @@ module TypeChecker where
 
 import AST
 import Control.Monad (foldM, zipWithM)
-import Data.Map (Map)
+import Data.Map (Map)   
 import qualified Data.Map as Map
 
 --------------------------------------------------------------------------------
