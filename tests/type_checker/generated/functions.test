@@ -28,6 +28,10 @@ soma x y =
 distanciaOrigem :: Float -> Float -> Float
 distanciaOrigem x y =
     sqrt (x^2 + y^2)
+
+fatorial :: Int -> Int
+fatorial n =
+    if n == 0 then 1 else n * fatorial (n - 1)
 $ cabal run -v0 typechecker-tests
 >
 TYPE CHECKER SUCCESS
@@ -72,6 +76,10 @@ fromList
         )
     ,
         ( "f"
+        , TFunc [ TInt ] TInt
+        )
+    ,
+        ( "fatorial"
         , TFunc [ TInt ] TInt
         )
     ,

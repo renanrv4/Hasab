@@ -59,6 +59,8 @@ library
         AST
         Parser
         TypeChecker
+        Interpreter
+        InterpreterUtils
     build-depends:
         base >=4.14 && <5,
         megaparsec,
@@ -82,6 +84,7 @@ executable Hasab
         AST
         Parser
         TypeChecker
+        Interpreter
     -- Other library packages from which modules are imported.
     build-depends:
         base,
@@ -121,3 +124,13 @@ executable typechecker-tests
         pretty-simple,
         hspec
     default-language: GHC2021
+
+executable interpreter-test
+    main-is:          InterpreterTest.hs
+    hs-source-dirs:   app
+    build-depends:
+        base,
+        Hasab,
+        containers,
+        megaparsec
+    default-language: Haskell2010

@@ -1,10 +1,15 @@
 module InterpreterUtils where
 
 import AST
+import Control.Monad (foldM, zipWithM)
+import Data.Map (Map)   
+import qualified Data.Map as Map
+
+type Env = Map String Value -- Map global de variáveis e declaração de funções
 
 data Value 
-    = VInt Int
-    | VFloat Float
+    = VInt Integer
+    | VFloat Double
     | VBool Bool
     | VString String
     | VList [Value]
@@ -26,7 +31,7 @@ isLogical :: BinOp -> Bool
 isLogical op = op `elem` [And, Or]
 
 -- Aplicação de operadores
-applyArithmetic :: BinOp -> Float -> Float -> Either String Value
+applyArithmetic :: BinOp -> Double -> Double -> Either String Value
 applyArithmetic op x y =
     case op of
         Add -> Right (VFloat (x + y))
@@ -89,7 +94,6 @@ evalCompOps op e1 e2 =
         (VFloat x, VFloat y) -> compareValues op x y
         (VBool x, VBool y) -> compareValues op x y
         (VString s1, VString s2) -> compareValues op s1 s2
-        (VList xs, VList ys) -> compareValues op xs ys
         _ -> Left "Comparação inválida"
 
 evalLogicalOps :: BinOp -> Value -> Value -> Either String Value

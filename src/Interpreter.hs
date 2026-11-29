@@ -1,12 +1,14 @@
-Module Interpreter where
+module Interpreter where
 
 import AST
+import TypeChecker
 import InterpreterUtils
 import Control.Monad (foldM, zipWithM)
 import Data.Map (Map)   
 import qualified Data.Map as Map
 
-type Env = Map String Value -- Map global de variáveis e declaração de funções
+initialEnv :: Env
+initialEnv = Map.empty
 
 -- Avaliação de Expressões
 evalExpr :: Env -> Expr -> Either String Value
@@ -45,11 +47,11 @@ evalExpr env expr = case expr of
         case op of
             Not -> case v of
                 (VBool b) -> Right (VBool (not b))
-                _ Left -> "Não é booleano para a negação !"
+                _ -> Left "Não é booleano para a negação !"
             Neg -> case v of
                 (VInt x) -> Right (VInt (-x))
                 (VFloat x) -> Right (VFloat (-x))
-                _ Left -> "O tipo não é inteiro nem float" 
+                _ -> Left "O tipo não é inteiro nem float" 
 
     IfThenElse b e1 e2 -> do
         condition <- evalExpr env b
@@ -63,16 +65,73 @@ evalExpr env expr = case expr of
         idx <- evalExpr env indexes
         case (list, idx) of
             (VList xs, VInt i)
-                | i < 1 || i > lenght xs -> -- em matlab é indexado em 1, então dá pra seguir com isso
+                | i < 1 || i > fromIntegral (length xs) -> -- em matlab é indexado em 1, então dá pra seguir com isso
                     Left "Índice fora dos limites"
-                | otherwise -> Right (xs !! (i -1))
-            (VList xs, _)
-                Left "O índice tem que ser inteiro"
+                | otherwise -> Right (xs !! (fromInteger i - 1))
+            (VList xs, _) -> Left "O índice tem que ser inteiro"
             _ -> Left "Não é um acesso válido de uma lista"
 
-    -- Let fazer depois
-
-    -- Call fazer depois
-
+    Let decls body -> do
+        localEnv <- foldM evalDeclaration env decls 
+        evalExpr localEnv body
     
+    Call name args -> do
+        funcDef <- case Map.lookup name env of
+            Just (VFunc params body closureEnv) -> Right (params, body, closureEnv)
+            Just _ -> Left (name ++ "não é  uma função")
+            Nothing -> Left ("A função " ++ name ++ " não foi definida ainda")
+        
+        argValues <- mapM (evalExpr env) args
 
+        let (params, body, closureEnv) = funcDef
+
+        if length params /= length argValues
+            then Left "Quantidade de argumentos diferente"
+            else do
+                let localEnv = Map.union (Map.fromList (zip params argValues)) closureEnv
+                evalExpr localEnv body
+
+evalDeclaration :: Env -> Declaration -> Either String Env
+evalDeclaration env decl = case decl of
+    -- Anotação de função
+    (FuncAnnot name exprs) -> Right env 
+    -- A checagem das anotações é feita no type checker
+    -- efetivamente um FuncAnnot não altera o nosos env
+
+    (FuncDef name params body) ->
+        let env' = Map.insert name (VFunc params body env') env
+        in Right env'
+        -- Isso evita que em casos recursivos erros aconteçam ao checar o corpo da função recursiva
+
+    (Assignment name Assign expr) -> do
+        vExpr <- evalExpr env expr
+        Right (Map.insert name vExpr env)
+
+    (Assignment name op expr) -> do
+        vExpr <- evalExpr env expr
+        prevValue <- case Map.lookup name env of
+            Just value -> Right value
+            Nothing -> Left ("Variável " ++ name ++ " não encontrada")
+        newValue <- case op of
+            AddAssign -> evalArithmeticOps Add prevValue vExpr 
+            SubAssign -> evalArithmeticOps Sub prevValue vExpr
+            MulAssign -> evalArithmeticOps Mul prevValue vExpr
+            DivAssign -> evalArithmeticOps Div prevValue vExpr
+        Right (Map.insert name newValue env)
+
+evalStatement :: Env -> Statement -> Either String Env
+evalStatement env stmt = case stmt of 
+    (ExprStatement expr) -> do
+        t <- evalExpr env expr
+        Right env -- Uma expressão isolada não altera o env
+    (DeclarationStatement decl) -> do
+        newEnv <- evalDeclaration env decl
+        Right newEnv
+
+interpretProgram :: Env -> Program -> Either String Env
+interpretProgram env program = foldM evalStatement env program
+
+runProgram :: Program -> Either String Env
+runProgram program = do
+    _ <- typeCheckProgramDefault program
+    interpretProgram initialEnv program
