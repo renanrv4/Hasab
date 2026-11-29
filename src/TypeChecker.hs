@@ -40,7 +40,7 @@ initialTypeEnv = Map.fromList
         , ("plotFunctions", TFunc [TList (TFunc [TFloat] TFloat), TFloat, TFloat] TUnit) -- plot de funções tipo sin, cos, tan, ...  no intervalo definido x1, x2
     ]
 
--- | Converte a anotação sintática da AST (TypeExpr) para o tipo semântico (Type)
+-- Converte a anotação sintática da AST (TypeExpr) para o tipo semântico (Type)
 typeExprToType :: TypeExpr -> Type
 typeExprToType TyInt       = TInt
 typeExprToType TyFloat     = TFloat
@@ -52,9 +52,9 @@ typeExprToType (TyList te) = TList (typeExprToType te)
 -- 2. SUPORTE À LISTA VAZIA [])
 --------------------------------------------------------------------------------
 
--- | Unifica dois tipos compatíveis
+-- Unifica dois tipos compatíveis
 unifyTypes :: Type -> Type -> Either String Type
--- | Unifica TEmptyList com outra Lista
+-- Unifica TEmptyList com outra Lista
 unifyTypes TEmptyList (TList t)  = Right (TList t)
 unifyTypes (TList t) TEmptyList  = Right (TList t)
 unifyTypes TEmptyList TEmptyList = Right TEmptyList
