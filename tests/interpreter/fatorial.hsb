@@ -1,0 +1,8 @@
+fatorial :: Int -> Int
+fatorial n = 
+    if n == 0
+        then 1
+        else n * fatorial(n-1)
+
+x = fatorial(5)
+print(x)

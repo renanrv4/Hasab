@@ -112,7 +112,7 @@ evalDeclaration env decl = case decl of
     -- Definição de função
     FuncDef name params body ->
         let func = VFunc params body env
-        in pure (Map.insert name func env)
+        in pure (Map.insert name func env) -- não tem como fazer por enquanto múltiplas definições de função
 
     -- Atribuição simples
     Assignment name Assign expr -> do

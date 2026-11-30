@@ -163,7 +163,6 @@ typeCheckExpr env expr = case expr of
                          ++ show (length argTypes)
                 else do
                     _ <- zipWithM unifyTypes paramTypes argTypes -- tenta unificar os tipos de parâmetros da chamada e da anotação
-                    -- o que é zipWithM
                     Right returnType
 
         Just _  -> Left $ "Erro de tipo: '" ++ name ++ "' não é uma função."

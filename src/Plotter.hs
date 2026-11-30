@@ -104,3 +104,4 @@ bar name xs ys =
             generateBarsScript scriptPath dataPath
             callProcess "gnuplot" [scriptPath]
             pure (Right ())
+
