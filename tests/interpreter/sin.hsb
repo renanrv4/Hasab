@@ -1,0 +1,2 @@
+-- Função seno
+x = sin(1.5)

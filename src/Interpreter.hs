@@ -8,7 +8,19 @@ import Data.Map (Map)
 import qualified Data.Map as Map
 
 initialEnv :: Env
-initialEnv = Map.empty
+initialEnv = Map.fromList
+    [ ("sin", VBuiltin Sin)
+    , ("cos", VBuiltin Cos)
+    , ("tan", VBuiltin Tan)
+    , ("sqrt", VBuiltin Sqrt)
+    , ("log", VBuiltin Log)
+    , ("exp", VBuiltin Exp)
+    , ("matrix", VBuiltin Matrix)
+    , ("plot", VBuiltin Plot)
+    , ("scatter", VBuiltin Scatter)
+    , ("bar", VBuiltin Bar)
+    , ("plotFunctions", VBuiltin PlotFunctions)
+    ]
 
 -- Avaliação de Expressões
 evalExpr :: Env -> Expr -> Either String Value
@@ -76,23 +88,20 @@ evalExpr env expr = case expr of
         evalExpr localEnv body
     
     Call name args -> do
-        funcDef <- case Map.lookup name env of
-            Just (VFunc params body closureEnv) -> Right (params, body, closureEnv)
-            Just _ -> Left (name ++ "não é  uma função")
+        func <- case Map.lookup name env of
+            Just value -> Right value
             Nothing -> Left ("A função " ++ name ++ " não foi definida ainda")
-        
+    
         argValues <- mapM (evalExpr env) args
+    
+        case func of
+            VFunc params body closureEnv -> evalUserFunction name params body closureEnv argValues
+    
+            VBuiltin builtin -> evalBuiltin builtin argValues
+    
+            _ -> Left (name ++ " não é uma função")
 
-        let (params, body, closureEnv) = funcDef
-
-        if length params /= length argValues
-            then Left "Quantidade de argumentos diferente"
-            else do
-                let parameterEnv = Map.fromList (zip params argValues)
-                    -- Insere a função no ambiente local para permitir recursão.
-                    localEnv = Map.insert name (VFunc params body closureEnv) (Map.union parameterEnv closureEnv)
-                evalExpr localEnv body
-
+-- Avaliando declarações e alterando env
 evalDeclaration :: Env -> Declaration -> Either String Env
 evalDeclaration env decl = case decl of
     -- Anotação de função
@@ -119,6 +128,71 @@ evalDeclaration env decl = case decl of
             MulAssign -> evalArithmeticOps Mul prevValue vExpr
             DivAssign -> evalArithmeticOps Div prevValue vExpr
         Right (Map.insert name newValue env)
+
+-- Avaliando funções builtin e funções criadas pelo usuário
+evalUserFunction :: String -> [String] -> Expr -> Env -> [Value] -> Either String Value
+evalUserFunction name params body closureEnv argValues 
+    | length params /= length argValues = Left "Quantidade de argumentos diferente"
+    | otherwise = do
+        let parameterEnv = Map.fromList (zip params argValues)
+            -- Insere a função no ambiente local para permitir recursão.
+            localEnv = Map.insert name (VFunc params body closureEnv) (Map.union parameterEnv closureEnv)
+        
+        evalExpr localEnv body
+
+evalMathBuiltin :: Builtin -> [Value] -> Either String Value
+evalMathBuiltin builtin args =
+    case args of
+        [VFloat x] -> do
+            result <- case builtin of
+                Sin  -> Right (sin x)
+                Cos  -> Right (cos x)
+                Tan  -> Right (tan x)
+                Sqrt
+                    | x < 0 -> Left "sqrt: não tem suporte a números complexos"
+                    | otherwise -> Right (sqrt x)
+                Log
+                    | x <= 0 -> Left "log: x não pode ser negativo"
+                    | otherwise -> Right (logBase 10 x)
+                Exp -> Right (exp x)
+
+                _ -> Left "Função matemática inválida"
+
+            if isNaN result || isInfinite result
+                then Left "Resultado matemático inválido"
+                else Right (VFloat result)
+
+        _ -> Left "As funções matemáticas esperam um argumento Float"
+
+evalMatrix :: [Value] -> Either String Value
+evalMatrix args =
+    case args of
+        [VInt rows, VInt cols]
+            | rows <= 0 || cols <= 0 ->
+                Left "matrix: dimensões devem ser positivas"
+
+            | otherwise ->
+                let row = VList (replicate (fromInteger cols) (VFloat 0.0))
+                    matrix = replicate (fromInteger rows) row
+                in Right (VList matrix)
+
+        _ -> Left "matrix: esperados dois argumentos inteiros"
+
+evalBuiltin :: Builtin -> [Value] -> Either String Value
+evalBuiltin builtin args =
+    case builtin of
+        Sin  -> evalMathBuiltin Sin args
+        Cos  -> evalMathBuiltin Cos args
+        Tan  -> evalMathBuiltin Tan args
+        Sqrt -> evalMathBuiltin Sqrt args
+        Log  -> evalMathBuiltin Log args
+        Exp  -> evalMathBuiltin Exp args
+
+        Matrix       -> evalMatrix args
+        Plot         -> Left "plot ainda não implementada"
+        Scatter      -> Left "scatter ainda não implementada"
+        Bar          -> Left "bar ainda não implementada"
+        PlotFunctions -> Left "plotFunctions ainda não implementada"
 
 evalStatement :: Env -> Statement -> Either String Env
 evalStatement env stmt = case stmt of 

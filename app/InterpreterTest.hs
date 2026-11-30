@@ -34,6 +34,7 @@ prettyValue value =
         VString s   -> show s
         VList xs    -> "[" ++ intercalate ", " (map prettyValue xs) ++ "]"
         VFunc params _ _ -> "<function>(" ++ intercalate ", " params ++ ")"
+        VBuiltin builtin -> "<builtin: " ++ show builtin ++ ">"
         VUnit       -> "()"
 
 main :: IO ()

@@ -7,6 +7,20 @@ import qualified Data.Map as Map
 
 type Env = Map String Value -- Map global de variáveis e declaração de funções
 
+data Builtin
+    = Sin
+    | Cos
+    | Tan
+    | Sqrt
+    | Log
+    | Exp
+    | Matrix
+    | Plot
+    | Scatter
+    | Bar
+    | PlotFunctions
+    deriving (Show, Eq)
+
 data Value 
     = VInt Integer
     | VFloat Double
@@ -14,6 +28,7 @@ data Value
     | VString String
     | VList [Value]
     | VFunc [String] Expr Env
+    | VBuiltin Builtin
     | VUnit
 
 instance Show Value where
@@ -24,6 +39,7 @@ instance Show Value where
     show (VList xs) = "VList " ++ show xs
     show (VFunc params body _) =
         "VFunc " ++ show params ++ " " ++ show body
+    show (VBuiltin builtin) = "<builtin: " ++ show builtin ++ ">"
     show VUnit = "VUnit"
 
 -- Funções auxiliares de checagem

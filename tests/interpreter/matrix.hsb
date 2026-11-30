@@ -1,0 +1,2 @@
+-- Criando matriz
+mat = matrix(2, 3)
