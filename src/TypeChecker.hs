@@ -35,10 +35,10 @@ initialTypeEnv = Map.fromList
         , ("matrix", TFunc [TInt, TInt] (TList (TList TFloat)))
         , ("matMul", TFunc [TList (TList TFloat), TList (TList TFloat)] (TList (TList TFloat)))
         -- plota um conjunto de pontos (x, y)
-        , ("plot", TFunc [TList TFloat, TList TFloat] TUnit) 
-        , ("scatter", TFunc [TList TFloat, TList TFloat] TUnit)
-        , ("bar", TFunc [TList TFloat, TList TFloat] TUnit)
-        , ("plotFunctions", TFunc [TList (TFunc [TFloat] TFloat), TFloat, TFloat] TUnit) -- plot de funções tipo sin, cos, tan, ...  no intervalo definido x1, x2
+        , ("plot", TFunc [TString, TList TFloat, TList TFloat] TUnit) 
+        , ("scatter", TFunc [TString, TList TFloat, TList TFloat] TUnit)
+        , ("bar", TFunc [TString, TList TFloat, TList TFloat] TUnit)
+        , ("plotFunctions", TFunc [TString, TList (TFunc [TFloat] TFloat), TFloat, TFloat] TUnit) -- plot de funções tipo sin, cos, tan, ...  no intervalo definido x1, x2
     ]
 
 -- Converte a anotação sintática da AST (TypeExpr) para o tipo semântico (Type)

@@ -7,6 +7,7 @@ import Control.Monad.IO.Class (liftIO)
 import Data.Map (Map)   
 import Data.List (transpose)
 import qualified Data.Map as Map
+import Plotter (plot, scatter, bar)
 
 type Env = Map String Value -- Map global de variáveis e declaração de funções
 type Eval a = ExceptT String IO a -- IO do programa
@@ -274,6 +275,17 @@ showListValue value =
         VString s -> show s
         _ -> showValue value
 
+evalGraph :: (String -> [Double] -> [Double] -> IO (Either String ())) -> [Value] -> Eval Value
+evalGraph graphFunction args = case args of
+    [VString name, VList xs, VList ys] -> do
+        xs' <- liftEither (mapM toDouble xs)
+        ys' <- liftEither (mapM toDouble ys)
+        result <- liftIO (graphFunction name xs' ys')
+        liftEither result
+        pure VUnit
+
+    _ -> throwError "esperado um nome e duas listas numéricas"
+
 evalBuiltin :: Builtin -> [Value] -> Eval Value
 evalBuiltin builtin args = case builtin of
     Sin -> liftEither (evalMathBuiltin Sin args)
@@ -285,9 +297,10 @@ evalBuiltin builtin args = case builtin of
     Matrix -> liftEither (evalMatrix args)
     MatMul -> liftEither (evalMatMul args)
 
-    Plot -> throwError "plot ainda não implementada"
-    Scatter -> throwError "scatter ainda não implementada"
-    Bar -> throwError "bar ainda não implementada"
+    Plot -> evalGraph plot args
+    Scatter -> evalGraph scatter args
+    Bar -> evalGraph bar args
+
     PlotFunctions -> throwError "plotFunctions ainda não implementada"
 
     Print -> case args of

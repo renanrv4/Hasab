@@ -10,6 +10,7 @@ import InterpreterUtils
 import Text.Megaparsec (parse)
 import Text.Megaparsec.Error (errorBundlePretty)
 import System.Exit (exitFailure)
+import Control.Monad.Except (runExceptT)
 import qualified Data.Map.Strict as Map
 import Data.List (intercalate)
 
@@ -47,20 +48,15 @@ main = do
             putStrLn (errorBundlePretty err)
             exitFailure
 
-        Right program ->
-            case typeCheckProgramDefault program of
+        Right program -> do
+            result <- runExceptT (runProgram program)
+
+            case result of
                 Left err -> do
-                    putStrLn "TYPE CHECKER ERROR"
+                    putStrLn "INTERPRETER ERROR"
                     putStrLn err
                     exitFailure
 
-                Right _ ->
-                    case interpretProgram initialEnv program of
-                        Left err -> do
-                            putStrLn "INTERPRETER ERROR"
-                            putStrLn err
-                            exitFailure
-
-                        Right env -> do
-                            putStrLn "INTERPRETER SUCCESS"
-                            prettyPrintEnv env
+                Right env -> do
+                    putStrLn "INTERPRETER SUCCESS"
+                    prettyPrintEnv env
