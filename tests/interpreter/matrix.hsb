@@ -10,3 +10,5 @@ mat2[1][1] = 2.0
 mat2[2][1] = 2.0
 mat2[3][1] = 2.0
 x = matMul(mat, mat2)
+
+print(x)

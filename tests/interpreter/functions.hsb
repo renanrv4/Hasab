@@ -1,4 +1,4 @@
-﻿dobro :: Int -> Int
+dobro :: Int -> Int
 dobro x = x * 2
 
 quadrado :: Int -> Int
@@ -11,3 +11,11 @@ fatorial n =
 resultado1 = dobro(10)
 resultado2 = quadrado(5)
 resultado3 = fatorial(5)
+print("Resultado 1:")
+print(resultado1)
+
+print("Resultado 2:")
+print(resultado2)
+
+print("Resultado 3:")
+print(resultado3)

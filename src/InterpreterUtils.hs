@@ -2,11 +2,14 @@ module InterpreterUtils where
 
 import AST
 import Control.Monad (foldM, zipWithM)
+import Control.Monad.Except
+import Control.Monad.IO.Class (liftIO)
 import Data.Map (Map)   
 import Data.List (transpose)
 import qualified Data.Map as Map
 
 type Env = Map String Value -- Map global de variáveis e declaração de funções
+type Eval a = ExceptT String IO a -- IO do programa
 
 data Builtin
     = Sin
@@ -21,6 +24,7 @@ data Builtin
     | Scatter
     | Bar
     | PlotFunctions
+    | Print
     deriving (Show, Eq)
 
 data Value 
@@ -249,19 +253,45 @@ evalMatMul args = case args of
                 result = map (\rowA -> map (dotProduct rowA) transpostaB) matrixADouble -- Pega a transposta de B e depois aplica o dotProduct de cada linha de A em cada coluna da transposta de B
             Right (VList (map (\row -> VList (map VFloat row)) result))
     _ -> Left "Precisam ser duas matrizes no R2"
-                
-evalBuiltin :: Builtin -> [Value] -> Either String Value
-evalBuiltin builtin args =
-    case builtin of
-        Sin -> evalMathBuiltin Sin args
-        Cos -> evalMathBuiltin Cos args
-        Tan -> evalMathBuiltin Tan args
-        Sqrt -> evalMathBuiltin Sqrt args
-        Log -> evalMathBuiltin Log args
-        Exp -> evalMathBuiltin Exp args
-        Matrix -> evalMatrix args
-        MatMul -> evalMatMul args
-        Plot -> Left "plot ainda não implementada"
-        Scatter -> Left "scatter ainda não implementada"
-        Bar -> Left "bar ainda não implementada"
-        PlotFunctions -> Left "plotFunctions ainda não implementada"
+
+-- Funções de prints
+showValue :: Value -> String
+showValue value =
+    case value of
+        VInt n -> show n
+        VFloat n -> show n
+        VBool b -> show b
+        VString s -> s
+        VList xs ->
+            "[" ++ unwords (map showListValue xs) ++ "]"
+        VFunc {} -> "<function>"
+        VBuiltin {} -> "<builtin>"
+        VUnit -> "()"
+
+showListValue :: Value -> String
+showListValue value =
+    case value of
+        VString s -> show s
+        _ -> showValue value
+
+evalBuiltin :: Builtin -> [Value] -> Eval Value
+evalBuiltin builtin args = case builtin of
+    Sin -> liftEither (evalMathBuiltin Sin args)
+    Cos -> liftEither (evalMathBuiltin Cos args)
+    Tan -> liftEither (evalMathBuiltin Tan args)
+    Sqrt -> liftEither (evalMathBuiltin Sqrt args)
+    Log -> liftEither (evalMathBuiltin Log args)
+    Exp -> liftEither (evalMathBuiltin Exp args)
+    Matrix -> liftEither (evalMatrix args)
+    MatMul -> liftEither (evalMatMul args)
+
+    Plot -> throwError "plot ainda não implementada"
+    Scatter -> throwError "scatter ainda não implementada"
+    Bar -> throwError "bar ainda não implementada"
+    PlotFunctions -> throwError "plotFunctions ainda não implementada"
+
+    Print -> case args of
+        [value] -> do
+            liftIO (putStrLn (showValue value))
+            pure VUnit
+        _ -> throwError "print espera exatamente um argumento"

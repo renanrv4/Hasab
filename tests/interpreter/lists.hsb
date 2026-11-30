@@ -1,4 +1,4 @@
-﻿lista1 = [1, 2, 3]
+lista1 = [1, 2, 3]
 lista2 = 4 : 5 : []
 lista3 = lista1 ++ lista2
 lista4 = 10 : lista3
@@ -7,3 +7,5 @@ primeiro = lista1[1]
 ultimo = lista3[5]
 
 listaAninhada = [[1, 2], [3, 4]]
+
+print(listaAninhada)

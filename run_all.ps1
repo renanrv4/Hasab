@@ -19,7 +19,7 @@ foreach ($test in $tests) {
     Write-Host "TESTE: $($test.Name)" -ForegroundColor Cyan
     Write-Host "========================================" -ForegroundColor Cyan
 
-    Get-Content $test.FullName -Raw | cabal run interpreter-test
+    cabal run hasab -- $($test.FullName)
     $exitCode = $LASTEXITCODE
 
     if ($expectsError) {

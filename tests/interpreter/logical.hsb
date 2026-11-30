@@ -1,4 +1,4 @@
-﻿a = 10
+a = 10
 b = 5
 
 maior = a > b
@@ -8,3 +8,7 @@ diferente = a != b
 
 condicao1 = maior && !igual
 condicao2 = menor || igual
+
+print(condicao1)
+print("\n")
+print(condicao2)

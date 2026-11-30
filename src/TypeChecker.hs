@@ -145,6 +145,14 @@ typeCheckExpr env expr = case expr of
         typeCheckExpr localEnv body -- cria novo env local para o corpo do let
 
     -- Chamada de Função
+    Call "print" args ->
+        case args of
+            [arg] -> do
+                _ <- typeCheckExpr env arg
+                Right TUnit
+
+            _ -> Left "print espera exatamente um argumento"
+
     Call name args -> case Map.lookup name env of
         Just (TFunc paramTypes returnType) -> do
             argTypes <- mapM (typeCheckExpr env) args
