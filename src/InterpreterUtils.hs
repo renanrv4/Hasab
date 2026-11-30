@@ -123,6 +123,8 @@ evalCompOps :: BinOp -> Value -> Value -> Either String Value
 evalCompOps op e1 e2 = 
     case (e1, e2) of
         (VInt x, VInt y) -> compareValues op x y
+        (VInt x, VFloat y) -> compareValues op (fromIntegral x) y
+        (VFloat x, VInt y) -> compareValues op x (fromIntegral y)
         (VFloat x, VFloat y) -> compareValues op x y
         (VBool x, VBool y) -> compareValues op x y
         (VString s1, VString s2) -> compareValues op s1 s2

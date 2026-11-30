@@ -198,8 +198,8 @@ checkCons _ t2 = Left $ "Erro de tipo: O lado direito de ':' deve ser uma lista 
 
 checkConcat :: Type -> Type -> Either String Type
 checkConcat (TList t1) (TList t2) = TList <$> unifyTypes t1 t2
-checkConcat (TList t1) TEmptyList = Right t1
-checkConcat TEmptyList (TList t2) = Right t2
+checkConcat (TList t1) TEmptyList = Right (TList t1)
+checkConcat TEmptyList (TList t2) = Right (TList t2)
 checkConcat TEmptyList TEmptyList = Right TEmptyList
 checkConcat TString TString = Right TString
 checkConcat t1 t2 = Left $ "Erro de tipo: Operador '++', precisa de listas ou strings, e tem " ++ show t1 ++ " e " ++ show t2
@@ -218,7 +218,10 @@ checkEquality t1 t2 = do
 
 checkRelationals :: Type -> Type -> Either String Type
 checkRelationals TInt TInt = Right TBool
+checkRelationals TInt TFloat = Right TBool
+checkRelationals TFloat TInt = Right TBool
 checkRelationals TFloat TFloat = Right TBool
+checkRelationals TString TString = Right TBool
 checkRelationals t1 t2 = Left $ "Erro de tipo: Operador de relação exige que t1 == t2 (TInt ou TFloat) " ++ show t1 ++ " e " ++ show t2
 
 typeCheckBinaryOp :: BinOp -> Type -> Type -> Either String Type
