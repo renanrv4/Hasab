@@ -1,0 +1,2 @@
+-- Concatenação de tipos incompatíveis
+list = [1, 2] ++ ["a", "b"]

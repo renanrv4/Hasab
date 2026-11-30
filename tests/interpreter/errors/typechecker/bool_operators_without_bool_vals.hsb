@@ -1,0 +1,2 @@
+-- Operação lógica com valores não booleanos
+result = 10 && 20

@@ -1,0 +1,4 @@
+-- Quantidade incorreta de argumentos (type checker)
+sum :: Int -> Int -> Int
+sum a b = a + b
+result = sum(10)

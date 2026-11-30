@@ -1,0 +1,2 @@
+-- Comparação entre tipos incompatíveis
+result = 10 == "hello"

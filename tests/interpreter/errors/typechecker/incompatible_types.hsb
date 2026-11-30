@@ -1,0 +1,3 @@
+-- Tipos incompatíveis na atribuição
+x = 10
+x = True

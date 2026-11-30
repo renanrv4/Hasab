@@ -1,0 +1,2 @@
+-- Cons com elemento incompatível
+list = 1 : True : []

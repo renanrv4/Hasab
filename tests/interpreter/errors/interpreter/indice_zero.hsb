@@ -1,0 +1,3 @@
+Índice zero (indexação começa em 1)
+-- list = [1, 2, 3]
+-- x = list[0]

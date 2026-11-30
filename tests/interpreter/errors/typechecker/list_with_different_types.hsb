@@ -1,0 +1,2 @@
+-- Elementos de lista com tipos incompatíveis
+list = [1, True, 3]

@@ -1,0 +1,3 @@
+-- Chamada de variável que não é função
+x = 10
+y = x(5)

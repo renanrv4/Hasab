@@ -1,0 +1,2 @@
+-- If sem else
+x = if True then 1

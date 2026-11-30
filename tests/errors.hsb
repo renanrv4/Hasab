@@ -1,0 +1,91 @@
+﻿
+-- ==========================================
+-- ERROS DE INTERPRETACAO
+-- ==========================================
+
+-- Índice inválido (fora dos limites)
+-- list = [1, 2, 3]
+-- x = list[4]
+
+-- Índice zero (indexação começa em 1)
+-- list = [1, 2, 3]
+-- x = list[0]
+
+-- Variável não declarada
+-- x = undefinedVariable
+
+-- Chamada de variável que não é função
+-- x = 10
+-- y = x(5)
+
+-- Função inexistente
+-- x = unknownFunction(10)
+
+-- Divisão por zero
+-- x = 10 / 0
+
+-- Argumentos com quantidade incorreta
+-- double :: Int -> Int
+-- double x = x * 2
+-- result = double(1, 2)
+
+-- ==========================================
+-- ERROS DO TYPE CHECKER
+-- ==========================================
+
+-- Tipos incompatíveis na atribuição
+-- x = 10
+-- x = True
+
+-- Operação aritmética entre tipos incompatíveis
+-- x = 10 + True
+
+-- Condição do if não booleana
+-- x = if 10 then 1 else 0
+
+-- Elementos de lista com tipos incompatíveis
+-- list = [1, True, 3]
+
+-- Cons com elemento incompatível
+-- list = 1 : True : []
+
+-- Concatenação de tipos incompatíveis
+-- list = [1, 2] ++ ["a", "b"]
+
+-- Comparação entre tipos incompatíveis
+-- result = 10 == "hello"
+
+-- Operação lógica com valores não booleanos
+-- result = 10 && 20
+
+-- Chamada de função com argumento incompatível
+-- double :: Int -> Int
+-- double x = x * 2
+-- result = double(True)
+
+-- Quantidade incorreta de argumentos (type checker)
+-- sum :: Int -> Int -> Int
+-- sum a b = a + b
+-- result = sum(10)
+
+-- ==========================================
+-- ERROS DE PARSER
+-- ==========================================
+
+-- Parênteses não fechados
+-- x = (10 + 5
+
+-- Expressão incompleta
+-- x = 10 +
+
+-- If sem else
+-- x = if True then 1
+
+-- Lista malformada
+-- list = [1, 2,]
+
+-- Atribuição sem expressão
+-- x =
+
+-- Chamada de função malformada
+-- result = sum(10, )

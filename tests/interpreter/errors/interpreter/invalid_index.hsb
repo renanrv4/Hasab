@@ -1,0 +1,3 @@
+-- Índice inválido (fora dos limites)
+list = [1, 2, 3]
+x = list[4]

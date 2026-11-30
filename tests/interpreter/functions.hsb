@@ -1,0 +1,13 @@
+﻿dobro :: Int -> Int
+dobro x = x * 2
+
+quadrado :: Int -> Int
+quadrado x = x * x
+
+fatorial :: Int -> Int
+fatorial n =
+    if n == 0 then 1 else n * fatorial(n - 1)
+
+resultado1 = dobro(10)
+resultado2 = quadrado(5)
+resultado3 = fatorial(5)

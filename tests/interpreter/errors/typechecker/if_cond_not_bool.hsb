@@ -1,0 +1,2 @@
+-- Condição do if não booleana
+x = if 10 then 1 else 0

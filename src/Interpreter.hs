@@ -19,7 +19,7 @@ evalExpr env expr = case expr of
     LitFloat num -> Right (VFloat num)
     LitBool b -> Right (VBool b)
     LitString s -> Right (VString s)
-    ListExpr [] -> Right (VList [])
+    EmptyList -> Right (VList [])
 
     Var name -> case Map.lookup name env of
         Just value -> Right value
@@ -88,7 +88,9 @@ evalExpr env expr = case expr of
         if length params /= length argValues
             then Left "Quantidade de argumentos diferente"
             else do
-                let localEnv = Map.union (Map.fromList (zip params argValues)) closureEnv
+                let parameterEnv = Map.fromList (zip params argValues)
+                    -- Insere a função no ambiente local para permitir recursão.
+                    localEnv = Map.insert name (VFunc params body closureEnv) (Map.union parameterEnv closureEnv)
                 evalExpr localEnv body
 
 evalDeclaration :: Env -> Declaration -> Either String Env
@@ -98,10 +100,9 @@ evalDeclaration env decl = case decl of
     -- A checagem das anotações é feita no type checker
     -- efetivamente um FuncAnnot não altera o nosos env
 
-    (FuncDef name params body) ->
-        let env' = Map.insert name (VFunc params body env') env
-        in Right env'
-        -- Isso evita que em casos recursivos erros aconteçam ao checar o corpo da função recursiva
+    FuncDef name params body ->
+        let func = VFunc params body env
+        in Right (Map.insert name func env)
 
     (Assignment name Assign expr) -> do
         vExpr <- evalExpr env expr

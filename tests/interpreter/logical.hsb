@@ -1,0 +1,10 @@
+﻿a = 10
+b = 5
+
+maior = a > b
+menor = a < b
+igual = a == b
+diferente = a != b
+
+condicao1 = maior && !igual
+condicao2 = menor || igual

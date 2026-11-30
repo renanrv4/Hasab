@@ -1,0 +1,5 @@
+-- Argumentos com quantidade incorreta
+double :: Int -> Int
+double x = x * 2
+
+result = double(1, 2)

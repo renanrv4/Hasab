@@ -1,0 +1,7 @@
+﻿x = 10
+
+resultado = let
+    x = 20
+    y = 30
+    z = x + y
+    in z * 2

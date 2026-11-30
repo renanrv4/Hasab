@@ -1,0 +1,4 @@
+-- Chamada de função com argumento incompatível
+double :: Int -> Int
+double x = x * 2
+result = double(True)

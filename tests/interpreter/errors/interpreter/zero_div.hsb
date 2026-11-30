@@ -1,0 +1,2 @@
+-- Divisão por zero
+x = 10 / 0

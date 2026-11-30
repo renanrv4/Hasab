@@ -15,7 +15,16 @@ data Value
     | VList [Value]
     | VFunc [String] Expr Env
     | VUnit
-    deriving (Show, Eq)
+
+instance Show Value where
+    show (VInt n) = "VInt " ++ show n
+    show (VFloat n) = "VFloat " ++ show n
+    show (VBool b) = "VBool " ++ show b
+    show (VString s) = "VString " ++ show s
+    show (VList xs) = "VList " ++ show xs
+    show (VFunc params body _) =
+        "VFunc " ++ show params ++ " " ++ show body
+    show VUnit = "VUnit"
 
 -- Funções auxiliares de checagem
 isArithmetic :: BinOp -> Bool

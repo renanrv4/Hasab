@@ -1,0 +1,2 @@
+-- Operação aritmética entre tipos incompatíveis
+x = 10 + True
