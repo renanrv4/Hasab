@@ -3,6 +3,7 @@ module InterpreterUtils where
 import AST
 import Control.Monad (foldM, zipWithM)
 import Data.Map (Map)   
+import Data.List (transpose)
 import qualified Data.Map as Map
 
 type Env = Map String Value -- Map global de variáveis e declaração de funções
@@ -15,6 +16,7 @@ data Builtin
     | Log
     | Exp
     | Matrix
+    | MatMul
     | Plot
     | Scatter
     | Bar
@@ -129,3 +131,137 @@ evalLogicalOps op e1 e2 =
             Or -> Right (VBool (b1 || b2))
             _ -> Left "Operador booleano inválido"
         _ -> Left "Tem que ser dois booleanos"
+
+-- Funções Builtin e seus auxiliares
+evalMathBuiltin :: Builtin -> [Value] -> Either String Value
+evalMathBuiltin builtin args =
+    case args of
+        [VFloat x] -> do
+            result <- case builtin of
+                Sin  -> Right (sin x)
+                Cos  -> Right (cos x)
+                Tan  -> Right (tan x)
+                Sqrt
+                    | x < 0 -> Left "sqrt: não tem suporte a números complexos"
+                    | otherwise -> Right (sqrt x)
+                Log
+                    | x <= 0 -> Left "log: x não pode ser negativo"
+                    | otherwise -> Right (logBase 10 x)
+                Exp -> Right (exp x)
+
+                _ -> Left "Função matemática inválida"
+
+            if isNaN result || isInfinite result
+                then Left "Resultado matemático inválido"
+                else Right (VFloat result)
+
+        _ -> Left "As funções matemáticas esperam um argumento Float"
+
+-- Função para recuperar o caminho numa matriz
+getIndexPath :: Expr -> Maybe (String, [Expr])
+getIndexPath expr =
+    case expr of
+        Var name -> Just (name, [])
+        Index base idx -> do
+            (name, indexes) <- getIndexPath base
+            Just (name, indexes ++ [idx])
+        _ -> Nothing
+
+updateAtIndices :: [Integer] -> Value -> Value -> Either String Value
+updateAtIndices indexes value newVal = case indexes of
+    [] -> Left "Nenhum índice"
+    (y:ys) ->
+        case value of
+            (VList xs)
+                | y < 1 || y > fromIntegral (length xs) -> Left "Índice fora dos limites"
+                | otherwise -> do
+                    let pos = fromInteger (y-1)
+                    if null ys
+                        then
+                            let updated = take pos xs ++ [newVal] ++ drop (pos + 1) xs -- pega os primeiros elementos até o índice, pega o índice depois pega os elementos de pos+1
+                            in Right (VList updated) 
+                        else do
+                            updatedChild <- updateAtIndices ys (xs !! pos) newVal -- salva os resultados recursivamente até a lista vazia
+                            let updated = take pos xs ++ [updatedChild] ++ drop (pos + 1) xs -- recupera o formato da matriz com os resultados
+                            Right (VList updated) 
+
+            _ -> Left "Não é possível fazer a atualização"
+
+evalMatrix :: [Value] -> Either String Value
+evalMatrix args = case args of
+    [VInt rows, VInt cols]
+        | rows <= 0 || cols <= 0 ->
+            Left "matrix: dimensões devem ser positivas"
+
+        | otherwise ->
+            let row = VList (replicate (fromInteger cols) (VFloat 0.0))
+                matrix = replicate (fromInteger rows) row
+            in Right (VList matrix)
+
+    _ -> Left "matrix: esperados dois argumentos inteiros"
+
+-- Funções para auxiliar na multiplicação de matrizes
+isRectangular :: [[Value]] -> Bool
+isRectangular [] = False
+isRectangular (row:rows) = all (\r -> length r == length row) rows -- checa se todas as linhas tem o mesmo tamanho
+
+matrixDimensions :: [[Value]] -> Maybe (Int, Int)
+matrixDimensions matrix
+    | not (isRectangular matrix) = Nothing
+    | otherwise = Just (length matrix, length (head matrix)) -- checa o n e m de uma matriz
+
+canMultiply :: [[Value]] -> [[Value]] -> Bool
+canMultiply a b = case (matrixDimensions a, matrixDimensions b) of
+    (Just (_, colsA), Just (rowsB, _)) -> -- uma matriz (n x m), multiplica uma matriz (m x p) -> resulta em uma nova matriz (n x p)
+        colsA == rowsB
+    _ -> False
+
+toRows :: [Value] -> Either String [[Value]] -- Tenta transformar VList rows em VList [VList[]]
+toRows = mapM (\row -> case row of 
+    VList xs -> Right xs
+    _ -> Left "Todas as linhas precisam ser listas")
+
+toDouble :: Value -> Either String Double
+toDouble value = case value of
+    VInt n -> Right (fromInteger n)
+    VFloat n -> Right n
+    _ -> Left "A matriz deve conter apenas valores numéricos"
+
+toDoubleRow :: [Value] -> Either String [Double]
+toDoubleRow = mapM toDouble
+
+dotProduct :: [Double] -> [Double] -> Double
+dotProduct xs ys = sum (zipWith (*) xs ys)
+
+evalMatMul :: [Value] -> Either String Value
+evalMatMul args = case args of
+    [VList rowsA, VList rowsB] -> do
+        matrixA <- toRows rowsA
+        matrixB <- toRows rowsB
+        if not (isRectangular matrixA && isRectangular matrixB)
+            then Left "As matrizes não são retangulares"
+        else if not (canMultiply matrixA matrixB)
+            then Left "As matrizes não podem ser multiplicadas"
+        else do
+            matrixADouble <- mapM toDoubleRow matrixA
+            matrixBDouble <- mapM toDoubleRow matrixB
+            let transpostaB = transpose matrixBDouble
+                result = map (\rowA -> map (dotProduct rowA) transpostaB) matrixADouble -- Pega a transposta de B e depois aplica o dotProduct de cada linha de A em cada coluna da transposta de B
+            Right (VList (map (\row -> VList (map VFloat row)) result))
+    _ -> Left "Precisam ser duas matrizes no R2"
+                
+evalBuiltin :: Builtin -> [Value] -> Either String Value
+evalBuiltin builtin args =
+    case builtin of
+        Sin -> evalMathBuiltin Sin args
+        Cos -> evalMathBuiltin Cos args
+        Tan -> evalMathBuiltin Tan args
+        Sqrt -> evalMathBuiltin Sqrt args
+        Log -> evalMathBuiltin Log args
+        Exp -> evalMathBuiltin Exp args
+        Matrix -> evalMatrix args
+        MatMul -> evalMatMul args
+        Plot -> Left "plot ainda não implementada"
+        Scatter -> Left "scatter ainda não implementada"
+        Bar -> Left "bar ainda não implementada"
+        PlotFunctions -> Left "plotFunctions ainda não implementada"

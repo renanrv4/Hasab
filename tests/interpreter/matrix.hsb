@@ -1,2 +1,12 @@
 -- Criando matriz
-mat = matrix(2, 3)
+mat = matrix(3, 3)
+
+mat[1][2] = 10.0
+mat[2][3] = 20.0
+mat[1][2] += 5.0
+
+mat2 = matrix(3, 1)
+mat2[1][1] = 2.0
+mat2[2][1] = 2.0
+mat2[3][1] = 2.0
+x = matMul(mat, mat2)

@@ -33,6 +33,7 @@ initialTypeEnv = Map.fromList
         , ("log", TFunc [TFloat] TFloat) -- log na base 10
         , ("exp", TFunc [TFloat] TFloat) -- e^x
         , ("matrix", TFunc [TInt, TInt] (TList (TList TFloat)))
+        , ("matMul", TFunc [TList (TList TFloat), TList (TList TFloat)] (TList (TList TFloat)))
         -- plota um conjunto de pontos (x, y)
         , ("plot", TFunc [TList TFloat, TList TFloat] TUnit) 
         , ("scatter", TFunc [TList TFloat, TList TFloat] TUnit)
@@ -252,6 +253,13 @@ typeCheckBinaryOp op t1 t2 = case op of
 -- 5. CHECAGEM DE DECLARAÇÕES
 --------------------------------------------------------------------------------
 
+getMatrixName :: Expr -> Maybe String
+getMatrixName expr =
+    case expr of
+        Var name -> Just name
+        Index base _ -> getMatrixName base
+        _ -> Nothing
+
 -- É nessa função que atualizamos o env com assingments de variáveis, anotação de funções e etc
 typeCheckDecl :: TypeEnv -> Declaration -> Either String TypeEnv
 typeCheckDecl env decl = case decl of
@@ -294,9 +302,35 @@ typeCheckDecl env decl = case decl of
         Nothing -> Left $ "Erro de tipo: Variável '" ++ name ++ "' não declarada para operador composto."
         Just varT -> do
             tExpr <- typeCheckExpr env expr
-            if (varT == TInt || varT == TFloat) && varT == tExpr
-                then Right env
-                else Left $ "Erro de tipo: Operador '" ++ show op ++ "' incompatível com " ++ show varT ++ " e " ++ show tExpr
+            case checkArithmetic varT tExpr of
+                Right _ -> Right env
+                Left err -> Left err
+
+    -- Assignment de matrizes (=)
+    IndexAssignment target Assign expr -> do
+        name <- case getMatrixName target of
+            Just name -> Right name
+            Nothing -> Left "não é uma matriz válida"
+        case Map.lookup name env of
+            Nothing -> Left $ "Erro: a matriz '" ++ name ++ "' não declarada."
+            Just _ -> do
+                targetT <- typeCheckExpr env target
+                exprT <- typeCheckExpr env expr
+                _ <- unifyTypes targetT exprT
+                Right env
+    
+    -- Assignment de matrizes com operadores compostos
+    IndexAssignment target op expr -> do
+        name <- case getMatrixName target of
+            Just name -> Right name
+            Nothing -> Left "não é uma matriz válida"
+        case Map.lookup name env of
+            Nothing -> Left $ "Erro: variável '" ++ name ++ "' não declarada."
+            Just _ -> do
+                targetT <- typeCheckExpr env target
+                exprT <- typeCheckExpr env expr
+                _ <- checkArithmetic targetT exprT
+                Right env
 
 typeCheckStatement :: TypeEnv -> Statement -> Either String (Type, TypeEnv)
 typeCheckStatement env (ExprStatement expr) = do

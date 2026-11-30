@@ -15,25 +15,25 @@ type Parser = Parsec Void String
 -- 1. CONSUMIDORES DE ESPAÇO E LEXEMAS (SEPARAÇÃO HORIZONTAL vs QUEBRA DE LINHA)
 --------------------------------------------------------------------------------
 
--- | Consome apenas espaços horizontais (espaço/tab) e comentários na mesma linha.
+-- Consome apenas espaços horizontais (espaço/tab) e comentários na mesma linha.
 -- NÃO consome quebras de linha (\n), evitando que expressões invadam a linha seguinte.
 sc :: Parser ()
 sc = L.space hspace1 (L.skipLineComment "--") (L.skipBlockComment "{-" "-}")
 
--- | Consome todos os espaços, incluindo quebras de linha (\n) e comentários.
+-- Consome todos os espaços, incluindo quebras de linha (\n) e comentários.
 -- Usado entre instruções do programa e dentro de blocos delimitadores.
 scn :: Parser ()
 scn = L.space space1 (L.skipLineComment "--") (L.skipBlockComment "{-" "-}")
 
--- | Lê um token e consome espaços horizontais à direita.
+-- Lê um token e consome espaços horizontais à direita.
 lexeme :: Parser a -> Parser a
 lexeme = L.lexeme sc
 
--- | Lê um símbolo exato e consome espaços horizontais à direita.
+-- Lê um símbolo exato e consome espaços horizontais à direita.
 symbol :: String -> Parser String
 symbol = L.symbol sc
 
--- | Separador de instruções: aceita ';', '\n' ou combinações (ex: ';\n'),
+-- Separador de instruções: aceita ';', '\n' ou combinações (ex: ';\n'),
 -- seguido de eventuais linhas em branco ou comentários.
 stmtSep :: Parser ()
 stmtSep = some (void (symbol ";") <|> void eol) *> scn
@@ -49,14 +49,14 @@ reservedWords =
     , "Int", "Float", "String", "Bool"
     ]
 
--- | Literais inteiros sem sinal (o sinal '-' é tratado como operador unário Neg)
+-- Literais inteiros sem sinal (o sinal '-' é tratado como operador unário Neg)
 pInteger :: Parser Expr
 pInteger = lexeme $ do
     n <- L.decimal
     notFollowedBy (alphaNumChar <|> char '_')
     return (LitInt n)
 
--- | Literais de ponto flutuante sem sinal
+-- Literais de ponto flutuante sem sinal
 pFloat :: Parser Expr
 pFloat = lexeme $ do
     n <- L.float
@@ -112,11 +112,11 @@ pAtom =
     <|> (Var <$> pIdentifier)
     <|> between (symbol "(" *> scn) (scn *> symbol ")") pExpression
 
--- | Reconhece a lista vazia '[]' (incluindo espaços ou quebras de linha internas)
+-- Reconhece a lista vazia '[]' (incluindo espaços ou quebras de linha internas)
 pEmptyList :: Parser Expr
 pEmptyList = EmptyList <$ try (symbol "[" *> scn <* symbol "]")
 
--- | Reconhece listas literais não-vazias '[e1, e2, ...]' (garante >= 1 elemento)
+-- Reconhece listas literais não-vazias '[e1, e2, ...]' (garante >= 1 elemento)
 pList :: Parser Expr
 pList = do
     _ <- symbol "["
@@ -125,7 +125,7 @@ pList = do
     _ <- symbol "]"
     return (ListExpr elements)
 
--- | Sufixo de indexação de listas: xs[i] ou matriz[i][j]
+-- Sufixo de indexação de listas: xs[i] ou matriz[i][j]
 pIndexSuffix :: Parser (Expr -> Expr)
 pIndexSuffix = do
     _ <- symbol "["
@@ -159,7 +159,7 @@ pSingleEquals = lexeme $ do
     notFollowedBy (char '=')
     return "="
 
--- | Bloco Let aceita atribuições e funções locais, separadas por ';' ou '\n'
+-- Bloco Let aceita atribuições e funções locais, separadas por ';' ou '\n'
 pLet :: Parser Expr
 pLet = do
     _ <- symbol "let"
@@ -185,7 +185,7 @@ pIfThenElse = do
     elseExpr <- pExpression
     return (IfThenElse cond thenExpr elseExpr)
 
--- | Chamada de função aceita 0 ou mais argumentos (sepBy)
+-- Chamada de função aceita 0 ou mais argumentos (sepBy)
 pCallFunction :: Parser Expr
 pCallFunction = do
     name <- pIdentifier
@@ -240,7 +240,7 @@ pAssignOp =
     <|> (DivAssign <$ symbol "/=")
     <|> (Assign    <$ pSingleEquals)
 
--- | Backtracking restrito apenas ao cabeçalho "nome ::"
+-- Backtracking restrito apenas ao cabeçalho "nome ::"
 pFuncAnnotation :: Parser Declaration
 pFuncAnnotation = do
     name <- try (pIdentifier <* symbol "::")
@@ -256,13 +256,28 @@ pFuncDef = do
     body <- pExpression
     return (FuncDef name params body)
 
--- | Backtracking restrito apenas ao cabeçalho "nome op="
-pAssignment :: Parser Declaration
-pAssignment = do
+pMatrixAssignment :: Parser Declaration
+pMatrixAssignment = do
+    name <- pIdentifier
+    suffixes <- some pIndexSuffix
+    let target = foldl (\expr f -> f expr) (Var name) suffixes
+    op <- pAssignOp
+    _ <- scn
+    expr <- pExpression
+    return (IndexAssignment target op expr)
+
+pVariableAssignment :: Parser Declaration
+pVariableAssignment = do
     (name, op) <- try ((,) <$> pIdentifier <*> pAssignOp)
     _ <- scn
     expr <- pExpression
     return (Assignment name op expr)
+
+-- Backtracking restrito apenas ao cabeçalho "nome op="
+pAssignment :: Parser Declaration
+pAssignment = 
+        try pMatrixAssignment
+    <|> try pVariableAssignment
 
 pLocalDeclaration :: Parser Declaration
 pLocalDeclaration =

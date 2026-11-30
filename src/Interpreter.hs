@@ -16,6 +16,7 @@ initialEnv = Map.fromList
     , ("log", VBuiltin Log)
     , ("exp", VBuiltin Exp)
     , ("matrix", VBuiltin Matrix)
+    , ("matMul", VBuiltin MatMul)
     , ("plot", VBuiltin Plot)
     , ("scatter", VBuiltin Scatter)
     , ("bar", VBuiltin Bar)
@@ -129,6 +130,48 @@ evalDeclaration env decl = case decl of
             DivAssign -> evalArithmeticOps Div prevValue vExpr
         Right (Map.insert name newValue env)
 
+    (IndexAssignment target op expr) -> do
+        (name, indexExprs) <- case getIndexPath target of
+            Just result -> Right result
+            Nothing -> Left "Índices inválidos"
+    
+        original <- case Map.lookup name env of
+            Just value -> Right value
+            Nothing -> Left ("Matriz " ++ name ++ " não existe")
+    
+        indexes <- mapM (evalExpr env) indexExprs
+    
+        intIndexes <- mapM (\idx ->
+            case idx of
+                VInt i -> Right i
+                _ -> Left "O índice tem que ser inteiro"
+            ) indexes
+    
+        vExpr <- evalExpr env expr
+    
+        newValue <- case op of
+            Assign -> Right vExpr
+    
+            AddAssign -> do
+                previous <- evalExpr env target
+                evalArithmeticOps Add previous vExpr
+    
+            SubAssign -> do
+                previous <- evalExpr env target
+                evalArithmeticOps Sub previous vExpr
+    
+            MulAssign -> do
+                previous <- evalExpr env target
+                evalArithmeticOps Mul previous vExpr
+    
+            DivAssign -> do
+                previous <- evalExpr env target
+                evalArithmeticOps Div previous vExpr
+    
+        updated <- updateAtIndices intIndexes original newValue
+    
+        Right (Map.insert name updated env)
+
 -- Avaliando funções builtin e funções criadas pelo usuário
 evalUserFunction :: String -> [String] -> Expr -> Env -> [Value] -> Either String Value
 evalUserFunction name params body closureEnv argValues 
@@ -139,60 +182,6 @@ evalUserFunction name params body closureEnv argValues
             localEnv = Map.insert name (VFunc params body closureEnv) (Map.union parameterEnv closureEnv)
         
         evalExpr localEnv body
-
-evalMathBuiltin :: Builtin -> [Value] -> Either String Value
-evalMathBuiltin builtin args =
-    case args of
-        [VFloat x] -> do
-            result <- case builtin of
-                Sin  -> Right (sin x)
-                Cos  -> Right (cos x)
-                Tan  -> Right (tan x)
-                Sqrt
-                    | x < 0 -> Left "sqrt: não tem suporte a números complexos"
-                    | otherwise -> Right (sqrt x)
-                Log
-                    | x <= 0 -> Left "log: x não pode ser negativo"
-                    | otherwise -> Right (logBase 10 x)
-                Exp -> Right (exp x)
-
-                _ -> Left "Função matemática inválida"
-
-            if isNaN result || isInfinite result
-                then Left "Resultado matemático inválido"
-                else Right (VFloat result)
-
-        _ -> Left "As funções matemáticas esperam um argumento Float"
-
-evalMatrix :: [Value] -> Either String Value
-evalMatrix args =
-    case args of
-        [VInt rows, VInt cols]
-            | rows <= 0 || cols <= 0 ->
-                Left "matrix: dimensões devem ser positivas"
-
-            | otherwise ->
-                let row = VList (replicate (fromInteger cols) (VFloat 0.0))
-                    matrix = replicate (fromInteger rows) row
-                in Right (VList matrix)
-
-        _ -> Left "matrix: esperados dois argumentos inteiros"
-
-evalBuiltin :: Builtin -> [Value] -> Either String Value
-evalBuiltin builtin args =
-    case builtin of
-        Sin  -> evalMathBuiltin Sin args
-        Cos  -> evalMathBuiltin Cos args
-        Tan  -> evalMathBuiltin Tan args
-        Sqrt -> evalMathBuiltin Sqrt args
-        Log  -> evalMathBuiltin Log args
-        Exp  -> evalMathBuiltin Exp args
-
-        Matrix       -> evalMatrix args
-        Plot         -> Left "plot ainda não implementada"
-        Scatter      -> Left "scatter ainda não implementada"
-        Bar          -> Left "bar ainda não implementada"
-        PlotFunctions -> Left "plotFunctions ainda não implementada"
 
 evalStatement :: Env -> Statement -> Either String Env
 evalStatement env stmt = case stmt of 

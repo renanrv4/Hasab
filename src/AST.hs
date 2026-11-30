@@ -67,6 +67,7 @@ data Expr
 
 data Declaration
     = Assignment String AssignOp Expr
+    | IndexAssignment Expr AssignOp Expr
     | FuncAnnot String [TypeExpr]
     | FuncDef String [String] Expr
     deriving (Show, Eq)
