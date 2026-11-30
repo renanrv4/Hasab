@@ -1,0 +1,2 @@
+-- Função cosseno
+x = cos(1.5)

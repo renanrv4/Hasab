@@ -1,0 +1,2 @@
+-- Função tangente
+x = tan(1.5)

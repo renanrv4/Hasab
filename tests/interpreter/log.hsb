@@ -1,0 +1,2 @@
+-- Log na base 10
+x = log(100.0)
