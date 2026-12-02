@@ -275,7 +275,7 @@ showListValue :: Value -> String
 showListValue value =
     case value of
         VString s -> show s
-        _ -> showValue value
+        _ -> showValue value ++ "," 
 
 evalGraph :: (String -> [Double] -> [Double] -> IO (Either String ())) -> [Value] -> Eval Value
 evalGraph graphFunction args = case args of

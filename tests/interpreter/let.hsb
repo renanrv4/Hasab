@@ -1,0 +1,9 @@
+x = 5
+
+y = let x = 3 in x + 2
+
+print("x:")
+print(x)
+print("")
+print("y:")
+print(y)
