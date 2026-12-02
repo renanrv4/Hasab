@@ -156,11 +156,8 @@ typeCheckExpr env expr = case expr of
     Call name args -> case Map.lookup name env of
         Just (TFunc paramTypes returnType) -> do
             argTypes <- mapM (typeCheckExpr env) args
-
             if length argTypes /= length paramTypes
-                then Left $ "Erro de tipo: A função '" ++ name ++ "' esperava "
-                         ++ show (length paramTypes) ++ " argumentos, mas recebeu "
-                         ++ show (length argTypes)
+                then Left $ "Erro de tipo: A função '" ++ name ++ "' esperava " ++ show (length paramTypes) ++ " argumentos, mas recebeu " ++ show (length argTypes)
                 else do
                     _ <- zipWithM unifyTypes paramTypes argTypes -- tenta unificar os tipos de parâmetros da chamada e da anotação
                     Right returnType

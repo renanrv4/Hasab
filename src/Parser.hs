@@ -133,7 +133,10 @@ pIndexSuffix = do
     idx <- pExpression
     _ <- scn
     _ <- symbol "]"
-    return (`Index` idx)
+    
+    -- Retorna uma função que recebe a expressão base e constrói
+    -- um novo nó Index utilizando o índice reconhecido pelo parser.
+    return (\expr -> Index expr idx) -- 
 
 pNotOperator :: Parser UnaryOp
 pNotOperator = try $ lexeme $ do
