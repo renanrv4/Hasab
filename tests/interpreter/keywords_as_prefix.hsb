@@ -1,0 +1,9 @@
+-- Identificadores que começam com palavras reservadas
+letra = 1
+ifator = 2
+thenValor = 3
+elseValor = 4
+inicio = 5
+print(letra + ifator)
+x = if letra > 0 then thenValor else elseValor
+print(x + inicio)

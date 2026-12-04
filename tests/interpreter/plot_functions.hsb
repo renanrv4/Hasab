@@ -1,0 +1,6 @@
+-- Várias funções no mesmo gráfico, amostradas no intervalo [-3, 3]
+quadrado :: Float -> Float
+quadrado x = x * x / 4.0
+
+-- sqrt não está definida para x < 0: a curva só aparece na metade direita
+plotFunctions("funcoes", [sin, cos, quadrado, sqrt], -3.0, 3.0)

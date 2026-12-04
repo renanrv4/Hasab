@@ -1,0 +1,4 @@
+-- Função chamada antes de sua definição
+dobro :: Int -> Int
+y = dobro(2)
+dobro x = x * 2

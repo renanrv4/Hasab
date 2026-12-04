@@ -1,0 +1,11 @@
+-- Atribuições compostas que preservam o tipo do alvo
+x = 10
+x += 5
+x /= 2
+f = 1.5
+f += 1
+m = matrix(2, 2)
+m[1][1] += 3
+print(x)
+print(f)
+print(m)

@@ -1,0 +1,2 @@
+-- sqrt não está definida em nenhum ponto de [-2, -1]
+plotFunctions("vazio", [sqrt], -2.0, -1.0)

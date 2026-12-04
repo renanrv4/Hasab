@@ -1,0 +1,2 @@
+-- Intervalo invertido: início maior que o fim
+plotFunctions("invertido", [sin], 1.0, -1.0)

@@ -1,0 +1,4 @@
+-- += com Float em variável Int mudaria o tipo de x
+x = 1
+x += 1.5
+y = x % 2

@@ -1,0 +1,3 @@
+-- Função anotada que nunca é definida
+dobro :: Int -> Int
+x = 1

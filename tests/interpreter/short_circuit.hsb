@@ -1,0 +1,8 @@
+-- && e || não avaliam o lado direito quando o esquerdo já decide
+xs = [1, 2, 3]
+i = 4
+-- sem curto-circuito, xs[4] daria "Índice fora dos limites"
+dentro = i <= 3 && xs[i] > 0
+fora = i > 3 || xs[i] > 0
+print(dentro)
+print(fora)
