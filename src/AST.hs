@@ -13,7 +13,7 @@ module AST
 -- 1. OPERADORES E ANOTAÇÕES DE TIPO (TIPAGEM FORTE NA AST)
 --------------------------------------------------------------------------------
 
--- | Operadores binários suportados pela linguagem (16 operadores)
+-- Operadores binários suportados pela linguagem (16 operadores)
 data BinOp
     = Add | Sub | Mul | Div | Pow | Mod   -- Aritméticos: +, -, *, /, ^, %
     | Cons | Concat                       -- Listas: :, ++
@@ -21,13 +21,13 @@ data BinOp
     | And | Or                            -- Lógicos: &&, ||
     deriving (Show, Eq)
 
--- | Operadores unários prefixos
+-- Operadores unários prefixos
 data UnaryOp
     = Neg   -- Negação aritmética: -x
     | Not   -- Negação lógica: !x
     deriving (Show, Eq)
 
--- | Operadores de atribuição simples e composta
+-- Operadores de atribuição simples e composta
 data AssignOp
     = Assign      -- =
     | AddAssign   -- +=
@@ -36,7 +36,7 @@ data AssignOp
     | DivAssign   -- /=
     deriving (Show, Eq)
 
--- | Representação sintática das anotações de tipo (ex: Int, [Float])
+-- Representação sintática das anotações de tipo (ex: Int, [Float])
 data TypeExpr
     = TyInt
     | TyFloat

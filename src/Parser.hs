@@ -251,7 +251,7 @@ pFuncAnnotation = do
     ts <- many (symbol "->" *> pType)
     return (FuncAnnot name (t1 : ts))
 
--- | Backtracking restrito apenas ao cabeçalho "nome p1 p2 ="
+-- Backtracking restrito apenas ao cabeçalho "nome p1 p2 ="
 pFuncDef :: Parser Declaration
 pFuncDef = do
     (name, params) <- try ((,) <$> pIdentifier <*> some pIdentifier <* symbol "=")

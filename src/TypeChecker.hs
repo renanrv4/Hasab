@@ -339,18 +339,18 @@ typeCheckDecl env decl = case decl of
                 _ <- checkArithmetic targetT exprT
                 Right env
 
-typeCheckStatement :: TypeEnv -> Statement -> Either String (Type, TypeEnv)
+typeCheckStatement :: TypeEnv -> Statement -> Either String TypeEnv
 typeCheckStatement env (ExprStatement expr) = do
     t <- typeCheckExpr env expr
-    Right (t, env)
+    Right env
 typeCheckStatement env (DeclarationStatement decl) = do
     newEnv <- typeCheckDecl env decl
-    Right (TUnit, newEnv)
+    Right newEnv
 
 typeCheckProgram :: TypeEnv -> Program -> Either String TypeEnv
 typeCheckProgram env [] = Right env
 typeCheckProgram env (stmt:stmts) = do
-    (_, newEnv) <- typeCheckStatement env stmt
+    newEnv <- typeCheckStatement env stmt
     typeCheckProgram newEnv stmts
 
 typeCheckProgramDefault :: Program -> Either String TypeEnv

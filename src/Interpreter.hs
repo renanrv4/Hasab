@@ -171,7 +171,7 @@ evalDeclaration env decl = case decl of
 
         pure (Map.insert name updated env)
 
--- Avaliando funções builtin e funções criadas pelo usuário
+-- Avaliando funções criadas pelo usuário
 evalUserFunction :: String -> [String] -> Expr -> Env -> [Value] -> Eval Value
 evalUserFunction name params body closureEnv argValues 
     | length params /= length argValues = throwError "Quantidade de argumentos diferente"
