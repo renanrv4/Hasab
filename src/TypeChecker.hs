@@ -336,7 +336,7 @@ typeCheckDecl env decl = case decl of
             Just _ -> do
                 targetT <- typeCheckExpr env target
                 exprT <- typeCheckExpr env expr
-                _ <- checkArithmetic targetT exprT
+                _ <- unifyTypes targetT exprT
                 Right env
 
 typeCheckStatement :: TypeEnv -> Statement -> Either String TypeEnv

@@ -33,6 +33,9 @@ lexeme = L.lexeme sc
 symbol :: String -> Parser String
 symbol = L.symbol sc
 
+keyword :: String -> Parser String
+keyword w = lexeme (try (string w <* notFollowedBy (alphaNumChar <|> char '_')))
+
 -- Separador de instruções: aceita ';', '\n' ou combinações (ex: ';\n'),
 -- seguido de eventuais linhas em branco ou comentários.
 stmtSep :: Parser ()
@@ -94,10 +97,10 @@ pIdentifier = lexeme $ try $ do
 
 pType :: Parser TypeExpr
 pType = lexeme $
-        (TyInt    <$ string "Int")
-    <|> (TyFloat  <$ string "Float")
-    <|> (TyString <$ string "String")
-    <|> (TyBool   <$ string "Bool")
+        (TyInt    <$ keyword "Int")
+    <|> (TyFloat  <$ keyword "Float")
+    <|> (TyString <$ keyword "String")
+    <|> (TyBool   <$ keyword "Bool")
     <|> between (symbol "[") (symbol "]") (TyList <$> pType)
 
 --------------------------------------------------------------------------------
@@ -165,25 +168,25 @@ pSingleEquals = lexeme $ do
 -- Bloco Let aceita atribuições e funções locais, separadas por ';' ou '\n'
 pLet :: Parser Expr
 pLet = do
-    _ <- symbol "let"
+    _ <- keyword "let"
     _ <- scn
     decls <- pLocalDeclaration `sepEndBy1` stmtSep
-    _ <- symbol "in"
+    _ <- keyword "in"
     _ <- scn
     expr <- pExpression
     return (Let decls expr)
 
 pIfThenElse :: Parser Expr
 pIfThenElse = do
-    _ <- symbol "if"
+    _ <- keyword "if"
     _ <- scn
     cond <- pExpression
     _ <- scn
-    _ <- symbol "then"
+    _ <- keyword "then"
     _ <- scn
     thenExpr <- pExpression
     _ <- scn
-    _ <- symbol "else"
+    _ <- keyword "else"
     _ <- scn
     elseExpr <- pExpression
     return (IfThenElse cond thenExpr elseExpr)
